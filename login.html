@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - RhythmStream</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- SHARED Custom Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <a href="index.html" class="text-2xl font-bold tracking-widest uppercase flex items-center gap-2 justify-center mb-8">
+            <div class="w-8 h-8 bg-brand-purple flex items-center justify-center font-black text-white rounded-md">R</div>
+            RhythmStream
+        </a>
+        <div class="auth-container rounded-xl p-8">
+            <div class="flex border-b border-white/10 mb-6">
+                <button id="login-tab" class="auth-tab active">Login</button>
+                <button id="signup-tab" class="auth-tab">Sign Up</button>
+            </div>
+            <!-- Login Form -->
+            <form id="login-form">
+                <div class="space-y-4">
+                    <div>
+                        <input id="login-email" type="email" placeholder="Email" class="form-input">
+                        <p id="login-email-error" class="error-message"></p>
+                    </div>
+                    <div>
+                        <input id="login-password" type="password" placeholder="Password" class="form-input">
+                        <p id="login-password-error" class="error-message"></p>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-full mt-6">Login</button>
+            </form>
+            <!-- Sign Up Form -->
+            <form id="signup-form" class="hidden">
+                   <div class="space-y-4">
+                        <div>
+                            <input id="signup-name" type="text" placeholder="Name" class="form-input">
+                            <p id="signup-name-error" class="error-message"></p>
+                        </div>
+                        <div>
+                            <input id="signup-email" type="email" placeholder="Email" class="form-input">
+                            <p id="signup-email-error" class="error-message"></p>
+                        </div>
+                        <div>
+                            <input id="signup-password" type="password" placeholder="Password" class="form-input">
+                            <p id="signup-password-error" class="error-message"></p>
+                        </div>
+                   </div>
+                <button type="submit" class="btn btn-primary w-full mt-6">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Embedded JS for Login Page Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginTab = document.getElementById('login-tab');
+            const signupTab = document.getElementById('signup-tab');
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+
+            loginTab.addEventListener('click', () => {
+                loginTab.classList.add('active');
+                signupTab.classList.remove('active');
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+            });
+
+            signupTab.addEventListener('click', () => {
+                signupTab.classList.add('active');
+                loginTab.classList.remove('active');
+                signupForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            });
+
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                let isValid = true;
+                clearErrors();
+
+                const email = document.getElementById('login-email');
+                const password = document.getElementById('login-password');
+
+                if (!validateEmail(email.value)) {
+                    showError('login-email-error', 'Please enter a valid email address.');
+                    email.classList.add('error');
+                    isValid = false;
+                }
+                if (password.value.length < 6) {
+                    showError('login-password-error', 'Password must be at least 6 characters long.');
+                    password.classList.add('error');
+                    isValid = false;
+                }
+                if (isValid) {
+                    // Simulate successful login
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('userName', 'Demo User'); // In a real app, you'd get this from the login response
+                    window.location.href = 'index.html#explore';
+                }
+            });
+
+            signupForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                let isValid = true;
+                clearErrors();
+
+                const name = document.getElementById('signup-name');
+                const email = document.getElementById('signup-email');
+                const password = document.getElementById('signup-password');
+
+                if (name.value.trim() === '') {
+                    showError('signup-name-error', 'Name is required.');
+                    name.classList.add('error');
+                    isValid = false;
+                }
+                if (!validateEmail(email.value)) {
+                    showError('signup-email-error', 'Please enter a valid email address.');
+                    email.classList.add('error');
+                    isValid = false;
+                }
+                if (password.value.length < 6) {
+                    showError('signup-password-error', 'Password must be at least 6 characters long.');
+                    password.classList.add('error');
+                    isValid = false;
+                }
+                if (isValid) {
+                    // Simulate successful sign-up
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('userName', name.value.trim());
+                    window.location.href = 'index.html#explore';
+                }
+            });
+        });
+
+        function validateEmail(email) {
+            const re = /^\S+@\S+\.\S+$/;
+            return re.test(email);
+        }
+
+        function showError(elementId, message) {
+            const errorEl = document.getElementById(elementId);
+            if (errorEl) {
+                errorEl.textContent = message;
+            }
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+            document.querySelectorAll('.form-input').forEach(el => el.classList.remove('error'));
+        }
+    </script>
+</body>
+</html>
